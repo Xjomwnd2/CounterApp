@@ -1,0 +1,43 @@
+@using Microsoft.AspNetCore.Components
+
+
+<div class="card p-3 m-2">
+<h4>@Title</h4>
+<div class="d-flex gap-2 align-items-center">
+<button class="btn btn-primary" @onclick="OnIncrementClicked">+ Increment</button>
+<button class="btn btn-secondary" @onclick="OnDecrementClicked">- Decrement</button>
+<button class="btn btn-outline-danger" @onclick="OnResetClicked">Reset</button>
+<div><strong>Current:</strong> @Current</div>
+</div>
+</div>
+
+
+@code {
+[Parameter] public int Current { get; set; }
+[Parameter] public int Step { get; set; } = 1;
+[Parameter] public string Title { get; set; } = "Counter";
+
+
+// Notify parent that current changed
+[Parameter] public EventCallback<int> CurrentChanged { get; set; }
+
+
+async Task OnIncrementClicked()
+{
+var next = Current + Step;
+await CurrentChanged.InvokeAsync(next);
+}
+
+
+async Task OnDecrementClicked()
+{
+var next = Current - Step;
+await CurrentChanged.InvokeAsync(next);
+}
+
+
+async Task OnResetClicked()
+{
+await CurrentChanged.InvokeAsync(0);
+}
+}
