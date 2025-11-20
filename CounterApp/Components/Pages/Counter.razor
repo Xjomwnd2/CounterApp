@@ -1,19 +1,76 @@
 ﻿@page "/counter"
-@rendermode InteractiveServer
+@using CounterApp.Models
+@inject ILogger<Counter> Logger
+
 
 <PageTitle>Counter</PageTitle>
 
-<h1>Counter</h1>
 
-<p role="status">Current count: @currentCount</p>
+<h3>@settings.Label</h3>
 
-<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+
+<div class="row">
+<div class="col-md-6">
+<EditForm Model="settings" OnValidSubmit="OnValidSettings">
+<DataAnnotationsValidator />
+<ValidationSummary />
+
+
+<div class="mb-3">
+<label class="form-label">Label</label>
+<InputText class="form-control" @bind-Value="settings.Label" />
+</div>
+
+
+<div class="mb-3">
+<label class="form-label">Step</label>
+<InputNumber class="form-control" @bind-Value="settings.Step" />
+</div>
+
+
+<button type="submit" class="btn btn-success">Apply Settings</button>
+</EditForm>
+</div>
+
+
+<div class="col-md-6">
+<p><strong>Live preview of settings:</strong></p>
+<ul>
+<li>Label: @settings.Label</li>
+<li>Step: @settings.Step</li>
+<li>Current count: @current</li>
+</ul>
+
+
+<!-- Use the reusable CounterControl component -->
+<CounterApp.Shared.CounterControl Current="current" Step="settings.Step" Title="@settings.Label" CurrentChanged="HandleCurrentChanged" />
+
+
+<!-- Small UI to increment programmatically from this page too -->
+<div class="mt-2">
+<button class="btn btn-outline-primary me-2" @onclick="() => current += settings.Step">Quick +</button>
+<button class="btn btn-outline-secondary" @onclick="() => current -= settings.Step">Quick -</button>
+</div>
+</div>
+</div>
+
 
 @code {
-    private int currentCount = 0;
+CounterSettings settings = new();
+int current = 0;
 
-    private void IncrementCount()
-    {
-        currentCount++;
-    }
+
+void OnValidSettings()
+{
+Logger.LogInformation("Settings applied: Label={Label} Step={Step}", settings.Label, settings.Step);
+// No special action required because we're bound to the same settings instance used by the child
+}
+
+
+Task HandleCurrentChanged(int newValue)
+{
+current = newValue;
+StateHasChanged();
+return Task.CompletedTask;
+}
 }
